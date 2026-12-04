@@ -102,6 +102,7 @@ WATCHED_CODE_PATHS = (
     "googlekeepflow/keep_autostart.py",
     "googlekeepflow/file_identity.py",
     "googlekeepflow/keep_http.py",
+    "googlekeepflow/keep_logging.py",
     "googlekeepflow/worker_external_edit.py",
     "googlekeepflow/worker_common.py",
     "googlekeepflow/keep_cache.py",

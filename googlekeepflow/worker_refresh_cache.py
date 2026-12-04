@@ -1,5 +1,4 @@
 import logging
-from logging.handlers import RotatingFileHandler
 import os
 import sys
 import time
@@ -17,18 +16,13 @@ from googlekeepflow.keep_cache import save_cache
 from googlekeepflow.keep_http import api_usage, enable_api_usage_log
 from googlekeepflow.keep_notes import create_keep_client, sync_keep_client
 from googlekeepflow.worker_auth import load_worker_auth
+from googlekeepflow.worker_common import worker_log_handler
 
 
-log_handler = RotatingFileHandler(
-    plugindir / "log_worker.log",
-    maxBytes=1 * 1024 * 1024,
-    backupCount=1,
-    encoding="utf-8",
-)
-log_handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
 logger = logging.getLogger("refresh_cache_worker")
-logger.addHandler(log_handler)
 logger.setLevel(logging.INFO)
+if not logger.handlers:
+    logger.addHandler(worker_log_handler(plugindir))
 
 
 class FileLock:

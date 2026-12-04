@@ -1,7 +1,7 @@
 from pathlib import Path
 from urllib.parse import urlparse
 
-from flox import Flox
+from googlekeepflow.keep_plugin_base import KeepFloxPlugin
 
 from googlekeepflow.keep_file_links import DIRECTION_PULL, DIRECTION_PUSH, STATUS_CONFLICT, open_file
 from googlekeepflow.keep_links import open_url
@@ -23,7 +23,7 @@ def link_host(url):
     return host or "link"
 
 
-class GoogleKeepContextMenuPlugin(Flox):
+class GoogleKeepContextMenuPlugin(KeepFloxPlugin):
     def __init__(self):
         super().__init__()
         self.icons = {

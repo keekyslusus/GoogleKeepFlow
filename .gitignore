@@ -7,3 +7,4 @@ Godot_v4.5-beta5_win64.exe
 .minecraft
 /tests/__pycache__
 *.log
+*.log.*

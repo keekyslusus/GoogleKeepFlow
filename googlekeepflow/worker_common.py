@@ -1,9 +1,9 @@
 import logging
-from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from googlekeepflow.keep_cache import save_cache
 from googlekeepflow.keep_http import new_keep_client
+from googlekeepflow.keep_logging import LOG_BACKUP_COUNT, LOG_MAX_BYTES, SafeRotatingFileHandler
 from googlekeepflow.worker_auth import load_worker_auth
 
 
@@ -19,6 +19,9 @@ except ImportError:
 SORT_STEP = 1048576
 
 
+WORKER_LOG_MAX_BYTES = LOG_MAX_BYTES
+WORKER_LOG_BACKUP_COUNT = LOG_BACKUP_COUNT
+
 _LOG_HANDLERS = {}
 
 
@@ -27,10 +30,10 @@ def worker_log_handler(plugin_dir):
     log_path = str(Path(plugin_dir) / "log_worker.log")
     handler = _LOG_HANDLERS.get(log_path)
     if handler is None:
-        handler = RotatingFileHandler(
+        handler = SafeRotatingFileHandler(
             log_path,
-            maxBytes=1 * 1024 * 1024,
-            backupCount=1,
+            maxBytes=WORKER_LOG_MAX_BYTES,
+            backupCount=WORKER_LOG_BACKUP_COUNT,
             encoding="utf-8",
         )
         handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))

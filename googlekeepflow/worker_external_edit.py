@@ -55,6 +55,7 @@ WATCHED_CODE_PATHS = (
     "plugin.json",
     "googlekeepflow/worker_external_edit.py",
     "googlekeepflow/worker_common.py",
+    "googlekeepflow/keep_logging.py",
     "googlekeepflow/keep_cache.py",
 )
 

@@ -6,7 +6,6 @@ import threading
 import time
 import shutil
 from datetime import datetime, timezone
-from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 package_dir = Path(__file__).parent.resolve()
@@ -35,6 +34,7 @@ from googlekeepflow.keep_setup_notifications import (
     show_notification,
     show_webview2_missing_notice,
 )
+from googlekeepflow.keep_logging import LOG_BACKUP_COUNT, LOG_MAX_BYTES, SafeRotatingFileHandler
 from googlekeepflow.keep_values import parse_bool
 
 RESULT_FILE = plugindir / "token_setup_result.json"
@@ -46,7 +46,12 @@ DEBUG_WEBVIEW = False
 logger = logging.getLogger("token_setup_webview")
 logger.setLevel(logging.INFO)
 if not logger.handlers:
-    handler = RotatingFileHandler(LOG_FILE, maxBytes=512 * 1024, backupCount=1, encoding="utf-8")
+    handler = SafeRotatingFileHandler(
+        LOG_FILE,
+        maxBytes=LOG_MAX_BYTES,
+        backupCount=LOG_BACKUP_COUNT,
+        encoding="utf-8",
+    )
     handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
     logger.addHandler(handler)
 

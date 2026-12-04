@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 import logging
-from logging.handlers import RotatingFileHandler
 import json
 import time
 import os
@@ -22,22 +21,16 @@ from googlekeepflow.keep_cache import save_cache
 from googlekeepflow.keep_reminders import ReminderError, create_keep_reminder
 from googlekeepflow.worker_auth import load_worker_auth
 from googlekeepflow.keep_http import enable_api_usage_log, new_keep_client
-from googlekeepflow.worker_common import next_top_sort_value
+from googlekeepflow.worker_common import next_top_sort_value, worker_log_handler
 
 USER_WANTS_NOTIFICATIONS = True
 NOTE_JOB_PATTERN = "google_keep_note_job_*.bin"
 LOCK_STALE_SECONDS = 10 * 60
 
-log_handler = RotatingFileHandler(
-    plugindir / "log_worker.log",
-    maxBytes=1*1024*1024,
-    backupCount=1,
-    encoding='utf-8'
-)
-log_handler.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s'))
 logger = logging.getLogger('sync_worker')
-logger.addHandler(log_handler)
 logger.setLevel(logging.INFO)
+if not logger.handlers:
+    logger.addHandler(worker_log_handler(plugindir))
 
 try:
     from winotify import Notification

@@ -8,6 +8,8 @@ from pathlib import Path
 import gkeepapi
 import gpsoauth
 
+from googlekeepflow.keep_logging import LOG_BACKUP_COUNT, LOG_MAX_BYTES, rotate_file_if_needed
+
 
 USAGE_LOG_NAME = "api_usage.log"
 KEEP_REQUEST_TIMEOUT_SECONDS = 30
@@ -48,8 +50,15 @@ class ApiUsage:
                 **counts,
             }
             try:
+                line = json.dumps(record) + "\n"
+                rotate_file_if_needed(
+                    self.path,
+                    len(line.encode("utf-8")),
+                    max_bytes=LOG_MAX_BYTES,
+                    backup_count=LOG_BACKUP_COUNT,
+                )
                 with open(self.path, "a", encoding="utf-8") as handle:
-                    handle.write(json.dumps(record) + "\n")
+                    handle.write(line)
             except OSError:
                 pass
         self.counts = Counter()

@@ -1,9 +1,9 @@
+import os
 import sys
 import json
 import time
 from pathlib import Path
 import logging
-from logging.handlers import RotatingFileHandler
 
 plugindir = Path(__file__).parent.resolve()
 if str(plugindir) not in sys.path:
@@ -11,6 +11,8 @@ if str(plugindir) not in sys.path:
 lib_path = plugindir / 'lib'
 if str(lib_path) not in sys.path:
     sys.path.insert(0, str(lib_path))
+if __name__ == "__main__":
+    os.chdir(plugindir)
 
 LIGHTWEIGHT_METHODS = {
     "context_menu",
@@ -36,7 +38,7 @@ if __name__ == "__main__" and get_request_method() in LIGHTWEIGHT_METHODS:
     GoogleKeepContextMenuPlugin().run()
     raise SystemExit(0)
 
-from flox import Flox
+from googlekeepflow.keep_plugin_base import KeepFloxPlugin
 import googlekeepflow.keep_actions as keep_actions
 import googlekeepflow.keep_listing as keep_listing
 from googlekeepflow.keep_clipboard import has_clipboard_image, has_pending_clipboard_image, load_pending_clipboard_image, save_clipboard_preview
@@ -55,7 +57,7 @@ from googlekeepflow.keep_values import parse_bool
 KEEP_SYNC_TTL_SECONDS = 15
 
 
-class GoogleKeepPlugin(Flox):
+class GoogleKeepPlugin(KeepFloxPlugin):
     def __init__(self):
         super().__init__()
         self.keep = None
@@ -63,17 +65,6 @@ class GoogleKeepPlugin(Flox):
         self.keep_token = ""
         self.keep_last_sync_at = 0
 
-        for handler in self.logger.handlers[:]:
-            self.logger.removeHandler(handler)
-
-        log_handler = RotatingFileHandler(
-            plugindir / "plugin.log",
-            maxBytes=1*1024*1024,
-            backupCount=1,
-            encoding='utf-8'
-        )
-        log_handler.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s'))
-        self.logger.addHandler(log_handler)
         self.logger.setLevel(logging.INFO)
         self.icons = {
             "add_archive": "icons/add_archive.png",
